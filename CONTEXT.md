@@ -28,4 +28,4 @@ L0 前置速补（大模型常识）→ L1 Agent 是什么（工具调用、循�
 - CONTEXT.md：本文件
 
 ## 状态
-- 2026-12-06 建私有仓库 leonaluo88/ai-agent-course 并推送。仓库为私有；要让同事通过链接打开网页，需改为公开并开 GitHub Pages（由用户决定）。
+- 2026-12-06 建仓库 leonaluo88/ai-agent-course 并推送；按用户要求改为公开，GitHub Pages 从 main 分支根目录部署：https://leonaluo88.github.io/ai-agent-course/ 。改内容后重新 build、提交并推送，Pages 会自动更新。
