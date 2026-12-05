@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Agent 实战课</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE 冷静的工作手册：像一本给新同事的岗位培训册
+   IDEA 精密仪表：铝灰底、黑字、一根橙色指针（当前位置/进度）
+   PICTURE 课堂卡片本身就是主体；地图是一张可点的知识点拓扑
+   COLOUR 铝灰 #e9eaec / 夜 #141517，墨黑，橙 #ff4f00 作唯一强调
+   TYPE 标题思源宋体，正文苹方系 15.5px/1.75，代码数字 JetBrains Mono */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fbfbfc,#1d1f22);--ink:light-dark(#16181b,#e7e8ea);--mut:light-dark(#62666d,#9aa0a8);
+--line:light-dark(#d4d6da,#2e3136);--acc:#ff4f00;--acc2:light-dark(#fff1ea,#3a2116);--blue:light-dark(#2f5fd0,#7ea2ff);
+--defbg:light-dark(#eef3ff,#1b2335);--exbg:light-dark(#fff6ec,#2b2219);--trbg:light-dark(#fff0f0,#2e1a1c);--okbg:light-dark(#e9f7ef,#16291f);
+--mark:light-dark(#ffe86b,#6b5a00);--markc:light-dark(#ffb27a,#a14a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,h4{font-family:"Noto Serif SC","Songti SC",serif;line-height:1.3;text-wrap:balance}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.r1{display:flex;align-items:center;gap:10px;padding:8px max(14px,env(safe-area-inset-left));flex-wrap:wrap}
+.brand{font-weight:700;font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--ink);color:var(--card);padding:3px 8px;border-radius:4px}
+.tabs{display:flex;gap:2px}.tab{border:0;background:none;padding:6px 12px;border-radius:6px;font-weight:600;color:var(--mut)}
+.tab.on{color:var(--ink);background:var(--bg);box-shadow:inset 0 -2px 0 var(--acc)}
+.sp{flex:1}
+.srch{display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+.srch input{border:0;background:none;outline:0;width:170px;font-size:16px;padding:4px;color:var(--ink)}
+.srch .cnt{font-size:12px;color:var(--mut);white-space:nowrap}.srch button{border:0;background:none;padding:2px 6px;font-size:15px}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.r2{display:flex;gap:6px;padding:0 max(14px,env(safe-area-inset-left)) 6px;flex-wrap:wrap}
+.r2:empty{display:none}
+.st{border:1px solid var(--line);background:none;border-radius:20px;padding:2px 12px;font-size:13px}.st.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sres{position:absolute;right:12px;top:100%;width:min(520px,94vw);max-height:60vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 40px #0003;padding:8px;display:none}
+.sres.on{display:block}.sres h5{margin:8px 6px 4px;font-size:12px;color:var(--mut)}
+.sres a{display:block;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:13.5px}.sres a:hover{background:var(--bg)}
+.sres small{color:var(--mut)}
+mark{background:var(--mark);color:inherit;border-radius:2px}mark.cur{background:var(--markc)}
+.titlebar{padding:14px max(16px,4vw) 4px;max-width:1280px;margin:0 auto}
+.titlebar h1{font-size:clamp(22px,3vw,30px);margin:0}
+.titlebar .sub{color:var(--mut);font-size:14px;margin-top:2px}
+.titlebar .est{color:var(--mut);font-size:12.5px;margin-top:4px}
+.tip{max-width:1280px;margin:8px auto 0;padding:0 max(16px,4vw)}
+.tip div{background:var(--acc2);border-radius:8px;padding:6px 12px;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.tip button{border:0;background:none;margin-left:auto;color:var(--mut);white-space:nowrap}
+.ssum{list-style:none;cursor:pointer;font-size:13px;color:var(--mut);padding:2px 8px;display:none}
+#view{max-width:1280px;margin:0 auto;padding:12px max(16px,4vw) 60px}
+</style>
+<header class="top">
+ <div class="r1">
+  <span class="brand">AGENT101</span>
+  <nav class="tabs"><button class="tab" data-t="lesson">课堂</button><button class="tab" data-t="practice">刷题</button><button class="tab" data-t="map">总览</button></nav>
+  <span class="sp"></span>
+  <div class="srch" id="srch"><input id="q" placeholder="搜索全课（Ctrl/⌘+F）" aria-label="搜索"><span class="cnt" id="qcnt"></span><button id="qprev" title="上一个">‹</button><button id="qnext" title="下一个">›</button><button id="qx" title="退出搜索">×</button></div>
+  <button class="mini" id="bGloss">术语</button><button class="mini" id="bCode">进度码</button>
+  <div class="sres" id="sres"></div>
+ </div>
+ <div class="r2" id="r2"></div>
+</header>
+<div class="titlebar"><h1 id="ctitle"></h1><div class="sub" id="csub"></div><div class="est" id="cest"></div></div>
+<div class="tip" id="tip"></div>
+
+<style>
+.lay{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
+.side{position:sticky;top:96px;max-height:calc(100vh - 110px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.lrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;border:1px solid transparent;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.35}
+.lrow .dot{width:9px;height:9px;border-radius:50%;flex:none}.lrow .pg{margin-left:auto;font-size:11px;color:var(--mut);font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.lrow.cur{border-color:var(--acc);background:var(--acc2);font-weight:600}
+.catlab{font-size:11px;color:var(--mut);margin:10px 8px 2px;letter-spacing:.02em}
+.steps{margin:2px 0 8px 18px;border-left:2px solid var(--line);padding-left:10px}
+.srow{display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 4px;text-decoration:none;color:var(--mut);border-radius:6px;line-height:1.35}
+.srow .n{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:10px;flex:none;background:var(--card);margin-left:-20px}
+.srow.ok .n{background:var(--ink);color:var(--card);border-color:var(--ink)}.srow.cur{color:var(--ink);font-weight:600}.srow.cur .n{border-color:var(--acc)}
+.srow .tm{margin-left:auto;font-size:10.5px;font-family:"JetBrains Mono",monospace}
+.mainbtn{margin:4px 0 4px 8px;font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,30px);position:relative}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--mut);padding-right:120px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:0 8px;font-size:12px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.mpos{font-size:12.5px;color:var(--mut);margin-top:6px}.mpos b{color:var(--acc)}
+.card h2{font-size:clamp(20px,2.6vw,26px);margin:8px 0 12px}
+.timer{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:4px;font-size:12px}
+.clock{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.tbox{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:18px;padding:3px 4px 3px 10px;background:var(--card)}
+.tbox .mono{font-size:12px}.tbox button{border:0;background:var(--bg);border-radius:12px;padding:2px 8px;font-size:12px}
+.body h4{font-size:17px;margin:20px 0 6px}
+.body p,.body li{max-width:72ch}
+.box{border-radius:8px;padding:10px 14px;margin:12px 0;border-left:4px solid}
+.box.def{background:var(--defbg);border-color:var(--blue)}.box.ex{background:var(--exbg);border-color:#e08a2e}.box.trap{background:var(--trbg);border-color:#d6455d}
+.plain{font-size:12.5px;color:var(--mut);border-left:2px dashed var(--blue);padding:2px 0 2px 10px;margin:-4px 0 12px;line-height:1.7}
+.note{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13.5px;color:var(--mut);margin:12px 0}
+.muted{color:var(--mut);font-size:13.5px}
+pre.prompt{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.8px;line-height:1.6;white-space:pre-wrap;overflow-x:auto}
+.scroll,.tw{overflow-x:auto}
+table.t{border-collapse:collapse;font-size:13.5px;margin:12px 0;width:100%}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:var(--bg);white-space:nowrap}
+.ab{border-bottom:1px dashed var(--mut);cursor:help}
+.refs{margin-top:22px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+.refs h5{margin:0 0 6px;font-size:13px}.refs li{margin-bottom:6px}.refs .s{color:var(--mut)}
+.qs h5{font-size:14px;margin:24px 0 8px}
+.foot{display:flex;gap:8px;align-items:center;margin-top:26px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;min-height:40px}
+.btn.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btn.on{border-color:var(--acc);color:var(--acc)}
+.kh{font-size:11.5px;color:var(--mut);margin-top:8px}
+.chain{list-style:none;padding:0;margin:8px 0}
+.chain li{display:grid;grid-template-columns:68px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.role{font-size:12px;font-weight:700;color:var(--acc);padding-top:2px}
+.chain li.here{background:var(--acc2);border-radius:6px}
+</style>
+<style>
+.qc{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;background:var(--card);position:relative}
+.qc .qh{display:flex;gap:8px;align-items:flex-start}.qc .qt{flex:1;font-weight:600;line-height:1.6}
+.mst{display:flex;align-items:center;gap:4px;font-size:12.5px;white-space:nowrap;color:var(--mut);cursor:pointer}
+.mst input{width:18px;height:18px;accent-color:var(--acc)}
+.opts{display:grid;gap:6px;margin:10px 0}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;line-height:1.5}
+.opt.sel{border-color:var(--ink)}.opt.ok{background:var(--okbg);border-color:#2e9d5b}.opt.bad{background:var(--trbg);border-color:#d6455d}
+.fb{border-radius:8px;padding:8px 12px;font-size:14px;margin-top:8px}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--trbg)}
+.qa{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.qa button{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);background:none;border-radius:6px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.ordp{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ordp button{border:1px dashed var(--line);background:var(--bg);border-radius:6px;padding:4px 8px;font-size:13px;text-align:left}
+.ords{counter-reset:o;padding-left:0;list-style:none;margin:6px 0}.ords li{counter-increment:o;font-size:13.5px;padding:2px 0}.ords li::before{content:counter(o) ". ";color:var(--acc);font-weight:700}
+.qloc{font-size:12px;color:var(--mut);margin-bottom:4px}
+.filt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filt select{font-size:14px;padding:4px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+<style>
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.catc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);cursor:pointer;border-top:4px solid}
+.catc.on{outline:2px solid var(--acc)}.catc h4{margin:0;font-size:15px}.catc .d{font-size:12.5px;color:var(--mut);line-height:1.5}
+.cl{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:10px;padding:0 7px;margin:4px 4px 0 0;cursor:pointer;background:var(--bg)}.cl.on{background:var(--ink);color:var(--card)}
+.mapw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+.mapbox{position:relative;height:min(72vh,720px);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none}
+.mapbox svg{width:100%;height:100%;display:block;cursor:grab}
+.mtool{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.mtool>*{pointer-events:auto}.mtool input{font-size:16px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:150px}
+.legend{position:absolute;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;pointer-events:none;background:color-mix(in srgb,var(--card) 85%,transparent);padding:4px 8px;border-radius:6px;max-width:calc(100% - 16px)}
+.legend span{display:inline-flex;align-items:center;gap:4px}.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.node rect{stroke-width:1.5}.node text{font-size:11.5px;fill:var(--ink);pointer-events:none}
+.node.dim{opacity:.18}.edge{fill:none;stroke:var(--mut);stroke-width:1;opacity:.45}.edge.hl{stroke:var(--acc);opacity:1;stroke-width:1.8}.edge.dim{opacity:.08}
+.node.sel rect{stroke:var(--acc)!important;stroke-width:3}
+.info{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;max-height:min(72vh,720px);overflow:auto}
+.info h4{margin:4px 0 6px;font-size:16px}.info .k{color:var(--mut);font-size:12px;margin-top:8px}
+.plist h4{margin:18px 0 4px;font-size:15px}.plist .cln{font-size:12.5px;color:var(--mut);margin:8px 0 2px}
+.prow{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.prow .no{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--mut);width:26px;flex:none}
+.prow .stt{margin-left:auto;font-size:11.5px;white-space:nowrap;color:var(--mut)}
+.story li{margin:6px 0;font-size:14px}
+.path .pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;border-left:5px solid}
+.bar{height:6px;background:var(--bg);border-radius:4px;overflow:hidden;grid-column:1/-1}.bar i{display:block;height:100%;background:var(--acc)}
+@media(max-width:900px){.ssum{display:block}.lay{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.mapw{grid-template-columns:minmax(0,1fr)}.mapbox{height:60vh}.info{max-height:none}}
+@media(max-width:600px){table.t th{white-space:normal}.srch input{width:110px}.meta{padding-right:48px}table.t{font-size:12.5px}.r1{gap:6px}.tab{padding:6px 8px}}
+</style>
+<style>
+.modal{position:fixed;inset:0;background:#0006;z-index:90;display:none;place-items:center;padding:16px}
+.modal.on{display:grid}.mbox{background:var(--card);border-radius:14px;max-width:760px;width:100%;max-height:85vh;overflow:auto;padding:18px 20px;position:relative}
+.mbox .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px}
+.mbox textarea{width:100%;min-height:90px;font-size:13px;font-family:"JetBrains Mono",monospace;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);border-radius:10px;padding:8px 10px 8px 14px;display:none;gap:10px;align-items:center;z-index:99;font-size:14px}
+.toast.on{display:flex}.toast button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:4px 10px}
+.away{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:260px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0003;padding:12px;z-index:95;display:none;font-size:14px}
+.away.on{display:block}.away .r{display:flex;gap:6px;margin-top:8px}
+.abpop{position:absolute;z-index:96;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0003;padding:8px 10px;font-size:13px;max-width:280px;display:none}
+</style>
+<main id="view"><p class="muted">正在加载课程……</p></main>
+<div class="modal" id="modal"><div class="mbox"><button class="x" id="mx" aria-label="关闭">×</button><div id="mbody"></div></div></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">撤销</button></div>
+<div class="away" id="away"></div>
+<div class="abpop" id="abpop"></div>
+<script>
+{
+const D=/*__DATA__*/null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY='agent101-v1', BK='agent101-v1-backup';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={m:{},a:{},done:{},pc:{},time:{},timerOpen:false,tips:{},pos:'lesson-L0-0'};
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const snap=()=>JSON.parse(JSON.stringify(S));
+const L=D.lessons, LI={}; L.forEach((l,i)=>LI[l.id]=i);
+const PT={}; D.points.forEach(p=>PT[p.id]=p);
+const Q={}; D.questions.forEach(q=>Q[q.id]=q);
+const MOD={}; D.modules.forEach(m=>MOD[m.id]=m);
+const CAT={}; D.cats.forEach(c=>CAT[c.id]=c);
+const CLU={}; const cpal=['#4f7cff','#0ea5e9','#16a39a','#8b5cf6','#7c3aed','#e07b39','#c2410c','#d6455d','#64748b'];
+D.clusters.forEach((c,i)=>{CLU[c.id]=c;c.color=cpal[i%cpal.length]});
+const post={}; D.points.forEach(p=>p.pre.forEach(q=>(post[q]=post[q]||[]).push(p.id)));
+// fix link form
+L.forEach(l=>l.steps.forEach(s=>{if(s.html)s.html=s.html.replace(/#lesson\/(L\d)\/(\d+)/g,'#lesson-$1-$2')}));
+
+/* ---------- toast / modal ---------- */
+let tt=null,undoFn=null;
+function toast(msg,fn){$('#tmsg').textContent=msg;undoFn=fn||null;$('#tundo').style.display=fn?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),8000)}
+$('#tundo').onclick=()=>{if(undoFn){undoFn();undoFn=null;save();render();}$('#toast').classList.remove('on')};
+function modal(html){$('#mbody').innerHTML=html;$('#modal').classList.add('on')}
+const closeModal=()=>$('#modal').classList.remove('on');
+$('#mx').onclick=closeModal;$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+
+/* ---------- stats ---------- */
+const qState=id=>S.m[id]?'m':(S.a[id]?'w':'n');
+function ptState(pid){const qs=D.questions.filter(q=>q.points.includes(pid));if(S.pc[pid]||(qs.length&&qs.every(q=>S.m[q.id])))return 'm';if(qs.some(q=>S.a[q.id]))return 'w';return 'n'}
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const totMin=L.reduce((a,l)=>a+l.mins,0);
+$('#ctitle').textContent=D.course.name;$('#csub').textContent=D.course.sub;
+$('#cest').innerHTML=`全课预计约 ${Math.round(totMin/60)} 小时学完 · 已生成全部 ${L.length} 课（${L.reduce((a,l)=>a+l.steps.length,0)} 步，${D.questions.length} 道自测）`;
+$('#cest').title='按每步预计分钟数加上每道自测约 2 分钟累加；各课时长见“总览 › 学习路径”。';
+
+/* ---------- routing ---------- */
+let route={v:'lesson',l:0,s:0,sub:''};
+function parse(h){h=(h||'').replace(/^#/,'');let m;
+ if(m=h.match(/^lesson-(L\d)-(\d+)$/)){const li=LI[m[1]];if(li!=null)return {v:'lesson',l:li,s:Math.min(+m[2],L[li].steps.length-1)}}
+ if(h==='practice'||h==='mistakes')return {v:'practice',sub:h};
+ if(m=h.match(/^q-(.+)$/))return {v:'practice',sub:'practice',q:m[1]};
+ if(h==='map'||h==='path'||h==='refs')return {v:'map',sub:h};
+ if(m=h.match(/^pt-(.+)$/))return {v:'map',sub:'map',pt:m[1]};
+ return null}
+function go(h){if(location.hash==='#'+h)onHash();else location.hash=h}
+function onHash(){const r=parse(location.hash)||parse('#'+S.pos)||{v:'lesson',l:0,s:0};route=r;if(r.v==='lesson'){S.pos=`lesson-${L[r.l].id}-${r.s}`;save()}render();if(r.v!=='map'||!r.pt)window.scrollTo({top:0})}
+addEventListener('hashchange',onHash);
+$$('.tab').forEach(b=>b.onclick=()=>{const t=b.dataset.t;go(t==='lesson'?S.pos:t==='practice'?'practice':'map')});
+
+const TIPS={lesson:'一次只看一步：读完正文做自测，再按“下一步”或键盘 → 。左侧点课名可以跳课。',practice:'没把握的题不要勾“已掌握”。筛选“未掌握”就是你的错题本。',map:'点地图上的任意知识点，看它的前置和后续；点上方的大类或能力簇只看那一部分。'};
+function tip(v){const t=$('#tip');if(S.tips[v]){t.innerHTML='';return}t.innerHTML=`<div>${TIPS[v]}<button id="tipx">知道了</button></div>`;$('#tipx').onclick=()=>{S.tips[v]=1;save();t.innerHTML=''}}
+
+function render(){
+ $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===route.v));
+ tip(route.v);
+ if(route.v==='lesson'){$('#r2').innerHTML='';renderLesson()}else if(route.v==='practice')renderPractice();else renderMap();
+ afterRender();
+}
+
+/* ---------- lesson ---------- */
+const ROLE=['问题','思路','做法','结果','新问题'];
+function sideHTML(){let h='',lastCat='';
+ L.forEach((l,i)=>{const done=l.steps.filter((s,j)=>S.done[l.id+'/'+j]).length;const c=MOD[l.module].color;
+  h+=`<a class="lrow ${i===route.l?'cur':''}" href="#lesson-${l.id}-0"><span class="dot" style="background:${c}"></span><span>${l.id} · ${esc(l.title.split('：')[0])}</span><span class="pg">${done}/${l.steps.length}</span></a>`;
+  if(i===route.l){h+=`<button class="mini mainbtn" id="bMain">本课主线</button><div class="steps">`;
+   l.steps.forEach((s,j)=>{const k=l.id+'/'+j;h+=`<a class="srow ${S.done[k]?'ok':''} ${j===route.s?'cur':''}" href="#lesson-${l.id}-${j}"><span class="n">${S.done[k]?'✓':j}</span><span>${esc(s.t)}</span><span class="tm">${S.time[k]?fmt(S.time[k]):''}</span></a>`});h+='</div>'}
+ });return h}
+function refsHTML(keys){if(!keys||!keys.length)return '';return `<div class="refs"><h5>参考资料</h5><ol>${keys.map(k=>{const r=D.refs[k];return `<li><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a><div class="s">${esc(r.s)}</div></li>`}).join('')}</ol></div>`}
+function mainPos(l,si){const mi=l.steps.findIndex(s=>s.main);if(mi<0)return '';const chain=l.steps[mi].main;const idx=chain.findIndex(c=>c.steps.includes(si));if(idx<0)return '';
+ return chain.map((c,i)=>i===idx?`<b>【${c.role}】</b>`:c.role).join(' → ')}
+function renderLesson(){
+ const l=L[route.l],s=l.steps[route.s],k=l.id+'/'+route.s;
+ const pts=s.pts.map(p=>`<a class="chip" href="#pt-${p}">#${PT[p].no} ${esc(PT[p].st)}</a>`).join(' ');
+ let body='';
+ if(s.main){body=`<p>不讲细节，只把这节课的因果串起来。点“看第 N 步”回到对应讲解。</p><ul class="chain">${s.main.map(c=>`<li><span class="role">${c.role}</span><div>${esc(c.text)} ${c.steps.map(x=>`<a href="#lesson-${l.id}-${x}">看第 ${x} 步</a>`).join(' ')}</div></li>`).join('')}</ul>`}
+ else body=s.html;
+ const qs=s.qs.length?`<div class="qs"><h5>${s.main?'主线自测':'自测'}</h5>${s.qs.map(q=>qcard(q)).join('')}</div>`:'';
+ const tk=S.time[k]||0, lt=l.steps.reduce((a,_,j)=>a+(S.time[l.id+'/'+j]||0),0);
+ $('#view').innerHTML=`<div class="lay"><aside class="side"><details id="sdet" open><summary class="ssum">目录 · ${l.id} 第 ${route.s} 步</summary><div id="sin">${sideHTML()}</div></details></aside><article class="card" id="card">
+  <div class="timer" id="timer">${timerHTML(tk,lt)}</div>
+  <div class="meta"><span>${l.id} · 第 ${route.s} 步 / 共 ${l.steps.length-1} 步</span><span>约 ${s.m} 分钟</span>${pts}</div>
+  ${s.main?'':`<div class="mpos">主线位置：${mainPos(l,route.s)||esc(s.pos)}</div>`}
+  <h2>${esc(s.t)}</h2><div class="body" id="sbody">${body}</div>${qs}${refsHTML(s.refs)}
+  <div class="foot"><button class="btn" id="bPrev">上一步</button><button class="btn ${S.done[k]?'on':''}" id="bDone">${S.done[k]?'✓ 本步已完成（再点取消）':'标记本步完成'}</button><button class="btn pri" id="bNext">下一步</button></div>
+  <div class="kh">键盘：← → 切换步骤，↑ ↓ 切换课</div></article></div>`;
+ $('#bPrev').onclick=()=>step(-1);$('#bNext').onclick=()=>step(1);
+ $('#bDone').onclick=()=>{S.done[k]=!S.done[k];if(!S.done[k])delete S.done[k];save();render()};
+ $('#bMain').onclick=()=>showMain(route.l,route.s);
+ bindTimer();bindQ($('#card'));$$('#sbody table').forEach(t=>{const w=document.createElement('div');w.className='tw';t.replaceWith(w);w.append(t)});markAbbr($('#sbody'));const sd=$('#sdet');if(sd){sd.open=!matchMedia('(max-width:900px)').matches;}
+}
+function step(d){let l=route.l,s=route.s+d;if(s<0){if(l===0)return;l--;s=L[l].steps.length-1}else if(s>=L[l].steps.length){if(l===L.length-1)return;l++;s=0}go(`lesson-${L[l].id}-${s}`)}
+function lessonJump(d){const l=route.l+d;if(l<0||l>=L.length)return;go(`lesson-${L[l].id}-0`)}
+function showMain(li,si){const l=L[li],m=l.steps.find(s=>s.main);modal(`<h3>${esc(l.title)} · 逻辑主线</h3><ul class="chain">${m.main.map(c=>`<li class="${c.steps.includes(si)?'here':''}"><span class="role">${c.role}</span><div>${esc(c.text)} ${c.steps.includes(si)?'<b style="color:var(--acc)">← 你在这里</b>':''}</div></li>`).join('')}</ul>`)}
+
+/* ---------- timer ---------- */
+let paused=false,lastAct=Date.now(),awayFrom=0,hiddenAt=0;
+function timerHTML(tk,lt){if(!S.timerOpen)return `<button class="clock" id="tOpen" title="展开计时器" aria-label="展开计时器"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>`;
+ return `<div class="tbox"><span class="mono" id="tNum">本步 ${fmt(tk)} · 本课 ${fmt(lt)}</span><button id="tPause">${paused?'继续':'暂停'}</button><button id="tReset">清零</button><button id="tClose">收起</button></div>`}
+function bindTimer(){const o=$('#tOpen');if(o)o.onclick=()=>{S.timerOpen=true;save();refreshTimer()};
+ const p=$('#tPause');if(p){p.onclick=()=>{paused=!paused;refreshTimer()};$('#tReset').onclick=()=>{const k=curKey(),old=S.time[k]||0;S.time[k]=0;save();refreshTimer();toast('已清零本步用时',()=>{S.time[k]=old})};$('#tClose').onclick=()=>{S.timerOpen=false;save();refreshTimer()}}}
+const curKey=()=>L[route.l].id+'/'+route.s;
+function refreshTimer(){const t=$('#timer');if(!t)return;const l=L[route.l];t.innerHTML=timerHTML(S.time[curKey()]||0,l.steps.reduce((a,_,j)=>a+(S.time[l.id+'/'+j]||0),0));bindTimer()}
+setInterval(()=>{if(route.v!=='lesson'||paused||document.hidden)return;const k=curKey();S.time[k]=(S.time[k]||0)+1;if(S.time[k]%10===0)save();const n=$('#tNum');if(n){const l=L[route.l];n.textContent=`本步 ${fmt(S.time[k])} · 本课 ${fmt(l.steps.reduce((a,_,j)=>a+(S.time[l.id+'/'+j]||0),0))}`}
+ if(!awayFrom&&Date.now()-lastAct>180000)awayFrom=lastAct},1000);
+function activity(){const now=Date.now();if(awayFrom&&!paused&&route.v==='lesson'){const gap=Math.round((now-awayFrom)/1000),k=curKey();awayFrom=0;
+  const a=$('#away');a.innerHTML=`你离开了约 ${Math.max(1,Math.round(gap/60))} 分钟。这段时间算作学习吗？<div class="r"><button class="btn pri" id="awY">算学习</button><button class="btn" id="awN">不算</button></div>`;a.classList.add('on');
+  $('#awY').onclick=()=>a.classList.remove('on');$('#awN').onclick=()=>{S.time[k]=Math.max(0,(S.time[k]||0)-gap);save();refreshTimer();a.classList.remove('on')}}
+ lastAct=now}
+['pointerdown','keydown','scroll','touchstart','mousemove'].forEach(e=>addEventListener(e,activity,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now()}else{if(hiddenAt&&Date.now()-hiddenAt>180000&&!awayFrom)awayFrom=hiddenAt;hiddenAt=0;activity()}});
+
+/* ---------- questions ---------- */
+function seeded(id,n){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const qa={};
+function qcard(q,loc){const st=S.a[q.id];let h=`<div class="qc" data-q="${q.id}" id="qc-${q.id}">${loc?`<div class="qloc">${loc}</div>`:''}<div class="qh"><div class="qt">${esc(q.q)}</div><label class="mst"><input type="checkbox" data-mst="${q.id}" ${S.m[q.id]?'checked':''}>已掌握</label></div>`;
+ if(q.type==='mcq'){h+=`<div class="opts">${q.opts.map((o,i)=>{let c='';if(st){if(i===q.a)c='ok';else if(i===st.sel)c='bad'}return `<button class="opt ${c}" data-o="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`}).join('')}</div>`;
+  if(st){const ok=st.sel===q.a;h+=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'答对了。':'不对。'}</b>${!ok&&q.traps&&q.traps[String(st.sel)]?esc(q.traps[String(st.sel)])+' ':''}${esc(q.why)}${!ok&&q.points.length?`<br><span class="muted">可能是这一步的知识点还没掌握：${q.points.map(p=>`<a href="#pt-${p}">#${PT[p].no} ${esc(PT[p].st)}</a>`).join('、')}${PT[q.points[0]].pre.length?'，或它的前置：'+PT[q.points[0]].pre.map(p=>`<a href="#pt-${p}">${esc(PT[p].st)}</a>`).join('、'):''}</span>`:''}</div>`}}
+ else{const order=seeded(q.id,q.items.length),cur=(qa[q.id]&&qa[q.id].seq)||[];
+  if(st){const ok=st.seq.every((v,i)=>v===i);h+=`<ol class="ords">${st.seq.map(v=>`<li>${esc(q.items[v])}</li>`).join('')}</ol><div class="fb ${ok?'ok':'bad'}"><b>${ok?'顺序正确。':'顺序不对。'}</b>${ok?'':'正确顺序：'+q.items.map((x,i)=>(i+1)+'. '+esc(x)).join('　')+'。'}${esc(q.why)}</div>`}
+  else{h+=`<div class="muted" style="font-size:13px">按正确顺序依次点击：</div><div class="ordp">${order.filter(i=>!cur.includes(i)).map(i=>`<button data-oi="${i}">${esc(q.items[i])}</button>`).join('')}</div><ol class="ords">${cur.map(v=>`<li>${esc(q.items[v])}</li>`).join('')}</ol>`;
+   if(cur.length)h+=`<div class="qa"><button data-ou="1">撤回一个</button>${cur.length===q.items.length?'<button data-oc="1">检查</button>':''}</div>`}}
+ const hs=(qa[q.id]&&qa[q.id].h)||0;
+ if(q.hints&&hs)h+=q.hints.slice(0,hs).map((x,i)=>`<div class="hint">提示 ${i+1}：${esc(x)}</div>`).join('');
+ if(qa[q.id]&&qa[q.id].show&&!st)h+=`<div class="fb ok">答案：${q.type==='mcq'?String.fromCharCode(65+q.a)+'. '+esc(q.opts[q.a]):q.items.map((x,i)=>(i+1)+'. '+esc(x)).join('　')}。${esc(q.why)}</div>`;
+ h+=`<div class="qa">${q.hints&&hs<q.hints.length&&!st?'<button data-h="1">提示</button>':''}${!st?'<button data-sh="1">看答案</button>':''}${st?'<button data-re="1">重做</button>':''}</div></div>`;return h}
+function bindQ(root){(root.matches('.qc')?[root]:root.querySelectorAll('.qc')).forEach(c=>{const id=c.dataset.q,q=Q[id];
+ c.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(S.a[id])return;S.a[id]={sel:+b.dataset.o};save();rq(c,q)});
+ c.querySelectorAll('[data-oi]').forEach(b=>b.onclick=()=>{qa[id]=qa[id]||{};(qa[id].seq=qa[id].seq||[]).push(+b.dataset.oi);rq(c,q)});
+ const u=c.querySelector('[data-ou]');if(u)u.onclick=()=>{qa[id].seq.pop();rq(c,q)};
+ const ck=c.querySelector('[data-oc]');if(ck)ck.onclick=()=>{S.a[id]={seq:qa[id].seq.slice()};qa[id].seq=[];save();rq(c,q)};
+ const h=c.querySelector('[data-h]');if(h)h.onclick=()=>{qa[id]=qa[id]||{};qa[id].h=(qa[id].h||0)+1;rq(c,q)};
+ const sh=c.querySelector('[data-sh]');if(sh)sh.onclick=()=>{qa[id]=qa[id]||{};qa[id].show=1;rq(c,q)};
+ const re=c.querySelector('[data-re]');if(re)re.onclick=()=>{delete S.a[id];qa[id]={};save();rq(c,q)};
+ const m=c.querySelector('[data-mst]');m.onchange=()=>{if(m.checked)S.m[id]=1;else delete S.m[id];save();refreshSide()}})}
+function rq(c,q){const loc=c.querySelector('.qloc');const tmp=document.createElement('div');tmp.innerHTML=qcard(q,loc?loc.innerHTML:'');const n=tmp.firstElementChild;c.replaceWith(n);bindQ(n);refreshSide()}
+function refreshSide(){const s=$('#sin');if(s&&route.v==='lesson'){s.innerHTML=sideHTML();const b=$('#bMain');if(b)b.onclick=()=>showMain(route.l,route.s)}}
+
+/* ---------- practice ---------- */
+let pf={l:'all',s:'all'};
+function renderPractice(){$('#r2').innerHTML=`<button class="st ${route.sub!=='mistakes'?'on':''}" data-g="practice">全部练习</button><button class="st ${route.sub==='mistakes'?'on':''}" data-g="mistakes">错题本（未掌握）</button>`;
+ $$('#r2 .st').forEach(b=>b.onclick=()=>go(b.dataset.g));
+ const st=route.sub==='mistakes'?'w':pf.s;
+ let qs=D.questions.filter(q=>(pf.l==='all'||q.lesson===pf.l)&&(st==='all'||qState(q.id)===st));
+ const cnt={n:0,w:0,m:0};D.questions.forEach(q=>cnt[qState(q.id)]++);
+ $('#view').innerHTML=`<div class="filt"><select id="fl"><option value="all">全部课</option>${L.map(l=>`<option value="${l.id}" ${pf.l===l.id?'selected':''}>${l.id} ${esc(l.title.split('：')[0])}</option>`).join('')}</select>
+ ${route.sub==='mistakes'?'':`<select id="fs"><option value="all">全部状态</option><option value="n" ${pf.s==='n'?'selected':''}>没做过</option><option value="w" ${pf.s==='w'?'selected':''}>做过但未掌握</option><option value="m" ${pf.s==='m'?'selected':''}>已掌握</option></select>`}
+ <span class="muted">共 ${D.questions.length} 题：已掌握 ${cnt.m}，做过未掌握 ${cnt.w}，没做过 ${cnt.n}。当前显示 ${qs.length} 题。</span></div>
+ <div id="plist">${qs.map(q=>qcard(q,`${q.lesson} 第 ${q.step} 步 · <a href="#lesson-${q.lesson}-${q.step}">去课堂看讲解</a>`)).join('')||'<p class="muted">这里还没有题。'+(route.sub==='mistakes'?'做过、但还没勾“已掌握”的题会出现在这里。':'')+'</p>'}</div>`;
+ $('#fl').onchange=e=>{pf.l=e.target.value;render()};const fs=$('#fs');if(fs)fs.onchange=e=>{pf.s=e.target.value;render()};
+ bindQ($('#plist'));
+ if(route.q){const n=document.getElementById('qc-'+route.q);if(n)n.scrollIntoView({block:'center'})}
+}
+
+/* ---------- map / overview ---------- */
+let mf={mode:'module',cat:null,cl:null,sel:null},vb=null;
+const nodeColor=p=>mf.mode==='cat'?CAT[p.cat].color:mf.mode==='cluster'?CLU[p.cluster].color:MOD[p.module].color;
+function anc(id,set=new Set()){PT[id].pre.forEach(q=>{if(!set.has(q)){set.add(q);anc(q,set)}});return set}
+function desc(id,set=new Set()){(post[id]||[]).forEach(q=>{if(!set.has(q)){set.add(q);desc(q,set)}});return set}
+function renderMap(){
+ const sub=route.sub||'map';
+ $('#r2').innerHTML=[['map','知识点地图'],['path','学习路径'],['refs','文献库']].map(([k,n])=>`<button class="st ${sub===k?'on':''}" data-g="${k}">${n}</button>`).join('');
+ $$('#r2 .st').forEach(b=>b.onclick=()=>go(b.dataset.g));
+ if(sub==='path')return renderPath();if(sub==='refs')return renderRefs();
+ if(route.pt&&PT[route.pt]){mf.sel=route.pt}
+ const cats=D.cats.map(c=>{const n=D.points.filter(p=>p.cat===c.id).length;return `<div class="catc ${mf.cat===c.id?'on':''}" data-cat="${c.id}" style="border-top-color:${c.color}"><h4>${esc(c.name)} <span class="muted">${n} 个</span></h4><div class="d">${esc(c.desc)}</div>${D.clusters.filter(x=>x.cat===c.id).map(x=>`<span class="cl ${mf.cl===x.id?'on':''}" data-cl="${x.id}">${esc(x.name)}</span>`).join('')}</div>`}).join('');
+ $('#view').innerHTML=`<div class="cats">${cats}</div>
+ <div class="mapw"><div class="mapbox" id="mapbox"><svg id="msvg"></svg>
+  <div class="mtool"><input id="mq" placeholder="编号或名称定位"><button class="mini" data-mode="module">按模块</button><button class="mini" data-mode="cat">按大类</button><button class="mini" data-mode="cluster">按能力簇</button><button class="mini" id="mfit">看全图</button><button class="mini" id="mzi">＋</button><button class="mini" id="mzo">－</button></div>
+  <div class="legend" id="legend"></div></div>
+  <aside class="info" id="info"></aside></div>
+ <h3>整门课的主线</h3><ol class="story">${D.storyline.map(s=>`<li><b>${esc(MOD[s.from].name)} → ${esc(MOD[s.to].name)}</b>：${esc(s.why)}</li>`).join('')}</ol>
+ <h3>全部知识点</h3><div class="plist">${D.cats.map(c=>`<h4 style="color:${c.color}">${esc(c.name)}</h4>${D.clusters.filter(x=>x.cat===c.id).map(x=>`<div class="cln">${esc(x.name)} · ${esc(x.desc)}</div>${D.points.filter(p=>p.cluster===x.id).map(p=>{const s=ptState(p.id);return `<div class="prow"><span class="no">${p.no}</span><a href="#pt-${p.id}">${esc(p.title)}</a><span class="stt">${s==='m'?'✓ 已掌握':s==='w'?'练习中':''}</span><label class="mst"><input type="checkbox" data-pc="${p.id}" ${S.pc[p.id]?'checked':''}>我会了</label></div>`}).join('')}`).join('')}`).join('')}</div>`;
+ $$('.catc').forEach(e=>e.onclick=ev=>{if(ev.target.dataset.cl){const c=ev.target.dataset.cl;mf.cl=mf.cl===c?null:c;mf.cat=null}else{const c=e.dataset.cat;mf.cat=mf.cat===c?null:c;mf.cl=null}renderMap();afterRender()});
+ $$('[data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===mf.mode);b.onclick=()=>{mf.mode=b.dataset.mode;drawMap();$$('[data-mode]').forEach(x=>x.classList.toggle('on',x.dataset.mode===mf.mode))}});
+ $$('[data-pc]').forEach(c=>c.onchange=()=>{if(c.checked)S.pc[c.dataset.pc]=1;else delete S.pc[c.dataset.pc];save()});
+ $('#mq').onkeydown=e=>{if(e.key==='Enter'){const v=e.target.value.trim();const p=D.points.find(p=>String(p.no)===v)||D.points.find(p=>p.title.includes(v)||p.st.includes(v));if(p){mf.sel=p.id;drawMap();zoomTo(p)}}};
+ $('#mfit').onclick=()=>{vb=null;drawMap()};$('#mzi').onclick=()=>zoom(0.75);$('#mzo').onclick=()=>zoom(1.33);
+ drawMap();panZoom();if(route.pt&&PT[route.pt])zoomTo(PT[route.pt]);
+}
+function fitVB(){const pad=20;return [-pad,-pad,D.map.w+2*pad,D.map.h+2*pad]}
+function drawMap(){const svg=$('#msvg');if(!svg)return;if(!vb)vb=fitVB();svg.setAttribute('viewBox',vb.join(' '));
+ const sel=mf.sel,A=sel?anc(sel):null,Dd=sel?desc(sel):null;
+ const inF=p=>(!mf.cat||p.cat===mf.cat)&&(!mf.cl||p.cluster===mf.cl);
+ const lit=p=>!sel||p.id===sel||A.has(p.id)||Dd.has(p.id);
+ let h=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>`;
+ D.map.edges.forEach(e=>{if(!e.d.length)return;const d='M'+e.d[0].join(',')+' C'+e.d.slice(1).map(p=>p.join(',')).join(' ');
+  const on=sel&&((e.to===sel&&A.has(e.from))||(A.has(e.to)&&A.has(e.from))||(e.from===sel)||(Dd.has(e.from)&&Dd.has(e.to))||(Dd.has(e.to)&&e.from===sel));
+  const dim=(sel&&!on)||!(inF(PT[e.from])&&inF(PT[e.to]));
+  h+=`<path class="edge ${on?'hl':''} ${dim?'dim':''}" d="${d}" style="color:${on?'var(--acc)':'var(--mut)'}" marker-end="url(#ar)"/>`});
+ D.points.forEach(p=>{const [x,y]=p.xy,w=126,hh=36,c=nodeColor(p),st=ptState(p.id);const dim=!inF(p)||!lit(p);
+  const lab=p.st.length>9?[p.st.slice(0,9),p.st.slice(9)]:[p.st];
+  h+=`<g class="node ${dim?'dim':''} ${p.id===sel?'sel':''}" data-id="${p.id}" transform="translate(${x-w/2},${y-hh/2})"><rect width="${w}" height="${hh}" rx="7" fill="${st==='m'?c:'var(--card)'}" fill-opacity="${st==='m'?0.22:1}" stroke="${c}"/>
+  <text x="7" y="${lab.length>1?14:22}" font-family="JetBrains Mono" font-size="10" fill="${c}">${p.no}</text>${lab.map((t,i)=>`<text x="${lab.length>1?24:24}" y="${lab.length>1?15+i*13:22}">${esc(t)}</text>`).join('')}</g>`});
+ svg.innerHTML=h;
+ const leg=mf.mode==='cat'?D.cats:mf.mode==='cluster'?D.clusters:D.modules;$('#legend').innerHTML=leg.map(x=>`<span><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join('');
+ info();}
+function info(){const el=$('#info');if(!el)return;const id=mf.sel;
+ if(!id){el.innerHTML=`<h4>点一个知识点</h4><p class="muted">会亮出它的全部前置（上方）和后续（下方），并在这里显示简介。橙色描边是当前选中；填色的是已掌握。</p><p class="muted">共 ${D.points.length} 个知识点。</p>`;return}
+ const p=PT[id],l=L[LI[p.lesson]],same=l.steps[p.step].pts.filter(x=>x!==id);
+ el.innerHTML=`<div class="muted">#${p.no} · ${esc(CAT[p.cat].name)} › ${esc(CLU[p.cluster].name)} · ${esc(MOD[p.module].name)}</div><h4>${esc(p.title)}</h4>
+ <div class="k">掌握标准</div><div>${esc(p.mastery)}</div>
+ <div class="k">直接前置</div><div>${p.pre.length?p.pre.map(q=>`<a href="#pt-${q}">#${PT[q].no} ${esc(PT[q].st)}</a>`).join('、'):'无'}</div>
+ <div class="k">直接后续</div><div>${(post[id]||[]).map(q=>`<a href="#pt-${q}">#${PT[q].no} ${esc(PT[q].st)}</a>`).join('、')||'无'}</div>
+ ${same.length?`<div class="k">课堂里一起讲的</div><div>${same.map(q=>`<a href="#pt-${q}">${esc(PT[q].st)}</a>`).join('、')}</div>`:''}
+ <div class="k">状态</div><div>${{m:'✓ 已掌握',w:'练习中',n:'未开始'}[ptState(id)]}</div>
+ <p><button class="btn pri" id="goL">去课堂学这个知识点</button> <button class="btn" id="clrSel">取消选中</button></p>`;
+ $('#goL').onclick=()=>go(`lesson-${p.lesson}-${p.step}`);$('#clrSel').onclick=()=>{mf.sel=null;drawMap()};
+ if(matchMedia('(max-width:900px)').matches)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function zoom(f,cx,cy){if(!vb)vb=fitVB();cx=cx??vb[0]+vb[2]/2;cy=cy??vb[1]+vb[3]/2;vb=[cx-(cx-vb[0])*f,cy-(cy-vb[1])*f,vb[2]*f,vb[3]*f];$('#msvg').setAttribute('viewBox',vb.join(' '))}
+function zoomTo(p){const w=700,h=Math.max(420,700*($('#mapbox').clientHeight/Math.max(1,$('#mapbox').clientWidth)));vb=[p.xy[0]-w/2,p.xy[1]-h/2,w,h];$('#msvg').setAttribute('viewBox',vb.join(' '))}
+function panZoom(){const svg=$('#msvg');let st=null,drag=false;
+ svg.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,vb:vb.slice(),id:e.pointerId};drag=false});
+ svg.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!drag&&Math.hypot(dx,dy)>5){drag=true;try{svg.setPointerCapture(st.id)}catch(_){}}
+  if(drag){const r=svg.getBoundingClientRect(),k=Math.max(st.vb[2]/r.width,st.vb[3]/r.height);vb=[st.vb[0]-dx*k,st.vb[1]-dy*k,st.vb[2],st.vb[3]];svg.setAttribute('viewBox',vb.join(' '))}});
+ svg.addEventListener('pointerup',e=>{if(st&&!drag){const g=e.target.closest('.node');if(g){mf.sel=g.dataset.id;drawMap()}}st=null;drag=false});
+ svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),k=Math.max(vb[2]/r.width,vb[3]/r.height);const cx=vb[0]+(e.clientX-r.left-(r.width-vb[2]/k)/2)*k,cy=vb[1]+(e.clientY-r.top-(r.height-vb[3]/k)/2)*k;zoom(e.deltaY>0?1.12:0.89,cx,cy)},{passive:false})}
+function renderPath(){$('#view').innerHTML=`<p class="muted">按顺序学即可：每一课都以前一课为基础。全课约 ${Math.round(totMin/60)} 小时；每课时长按各步预计分钟数加每道自测约 2 分钟计算。</p><div class="path">${L.map(l=>{const n=l.steps.filter((s,j)=>S.done[l.id+'/'+j]).length,pct=Math.round(n/l.steps.length*100);
+ const pts=[...new Set(l.steps.flatMap(s=>s.pts))];return `<div class="pl" style="border-left-color:${MOD[l.module].color}"><div><b>${l.id} · ${esc(l.title)}</b><div class="muted">约 ${l.mins} 分钟 · ${l.steps.length} 步 · 知识点 ${pts.map(p=>'#'+PT[p].no).join(' ')}</div></div><div><a class="btn" href="#lesson-${l.id}-${n>=l.steps.length?0:n}">${n?'继续':'开始'}</a></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join('')}</div>`}
+function renderRefs(){const used={};L.forEach(l=>l.steps.forEach((s,j)=>(s.refs||[]).forEach(r=>(used[r]=used[r]||[]).push([l.id,j]))));
+ $('#view').innerHTML=`<p class="muted">课堂里引用的全部网络资料。点击标题打开原文；“被引用于”可以跳回对应步骤。产品功能更新很快，以各官方页面的最新内容为准。</p><ol>${Object.entries(D.refs).map(([k,r])=>`<li style="margin-bottom:12px"><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a><div class="muted">${esc(r.s)}</div><div style="font-size:12.5px">被引用于：${(used[k]||[]).map(([l,j])=>`<a href="#lesson-${l}-${j}">${l} 第 ${j} 步</a>`).join('、')||'—'}</div></li>`).join('')}</ol>`}
+
+/* ---------- abbreviations ---------- */
+const AB=D.glossary.filter(g=>g.abbr);
+function markAbbr(root){if(!root)return;const seen=new Set();const re=new RegExp('(?<![A-Za-z])('+AB.map(g=>g.k).sort((a,b)=>b.length-a.length).join('|')+')(?![A-Za-z])');
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('a,pre,.ab,code')?2:1});const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ ns.forEach(n=>{let t=n.nodeValue,m,frag=null,last=0;const r=new RegExp(re.source,'g');while((m=r.exec(t))){if(seen.has(m[1]))continue;seen.add(m[1]);frag=frag||document.createDocumentFragment();frag.append(t.slice(last,m.index));const s=document.createElement('span');s.className='ab';s.dataset.k=m[1];s.textContent=m[1];frag.append(s);last=m.index+m[1].length}
+  if(frag){frag.append(t.slice(last));n.replaceWith(frag)}})}
+document.addEventListener('click',e=>{const a=e.target.closest('.ab'),p=$('#abpop');if(!a){p.style.display='none';return}const g=D.glossary.find(x=>x.k===a.dataset.k);const r=a.getBoundingClientRect();
+ p.innerHTML=`<b>${esc(g.k)}</b> · ${esc(g.zh)}<br><span class="muted">${esc(g.en)}</span><div>${esc(g.d)}</div>`;p.style.display='block';p.style.left=Math.min(innerWidth-290,r.left+scrollX)+'px';p.style.top=(r.bottom+scrollY+6)+'px'});
+$('#bGloss').onclick=()=>{modal(`<h3>术语对照</h3><input id="gq" placeholder="筛选" style="font-size:16px;padding:6px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"><div class="tw"><table class="t" id="gt"></table></div>`);
+ const draw=v=>{$('#gt').innerHTML='<tr><th>术语</th><th>中文</th><th>英文全称</th><th>一句话解释</th></tr>'+D.glossary.filter(g=>!v||(g.k+g.zh+g.en+g.d).toLowerCase().includes(v.toLowerCase())).map(g=>`<tr><td><b>${esc(g.k)}</b></td><td>${esc(g.zh)}</td><td>${esc(g.en)}</td><td>${esc(g.d)}</td></tr>`).join('')};draw('');$('#gq').oninput=e=>draw(e.target.value)};
+
+/* ---------- progress code ---------- */
+$('#bCode').onclick=()=>{const weak=D.points.filter(p=>ptState(p.id)==='w').map(p=>`#${p.no} ${p.title}`);
+ const code=btoa(unescape(encodeURIComponent(JSON.stringify({c:'AGENT101',m:Object.keys(S.m),d:Object.keys(S.done),pc:Object.keys(S.pc)}))));
+ const txt=`【${D.course.code} 进度码】已掌握题 ${Object.keys(S.m).length}/${D.questions.length}，完成步骤 ${Object.keys(S.done).length}。\n薄弱知识点：${weak.join('；')||'暂无'}\n${code}`;
+ modal(`<h3>进度码</h3><p class="muted">复制下面整段发给 Claude，它就知道你哪里薄弱、下次加强哪些讲解和题目。也可以在另一台设备上导入（只会增加勾选，不会删除）。</p><textarea id="ctxt" readonly>${esc(txt)}</textarea><p><button class="btn pri" id="ccopy">复制</button></p>
+ <h4>导入进度码</h4><textarea id="cin" placeholder="粘贴进度码"></textarea><p><button class="btn" id="cimp">导入</button></p>
+ <h4>重新开始</h4><p class="muted">试玩完想从头学？清空前会自动备份，清空后可以在这里恢复。</p><p><button class="btn" id="creset">清空我的全部记录</button> <button class="btn" id="crest" ${(()=>{try{return localStorage.getItem(BK)?'':'disabled'}catch(e){return 'disabled'}})()}>恢复刚才的记录</button></p>`);
+ $('#ccopy').onclick=()=>{navigator.clipboard.writeText(txt).then(()=>toast('已复制')).catch(()=>{$('#ctxt').select();toast('请手动复制选中的文字')})};
+ $('#cimp').onclick=()=>{try{const raw=$('#cin').value.trim().split('\n').pop();const o=JSON.parse(decodeURIComponent(escape(atob(raw))));const old=snap();o.m.forEach(k=>S.m[k]=1);o.d.forEach(k=>S.done[k]=true);(o.pc||[]).forEach(k=>S.pc[k]=1);save();closeModal();render();toast('已导入进度码',()=>{S=old})}catch(e){toast('进度码格式不对')}};
+ $('#creset').onclick=()=>{try{localStorage.setItem(BK,JSON.stringify(S))}catch(e){}const old=snap();S={m:{},a:{},done:{},pc:{},time:{},timerOpen:false,tips:{},pos:'lesson-L0-0'};save();render();$('#crest').disabled=false;toast('已清空全部记录',()=>{S=old})};
+ $('#crest').onclick=()=>{try{const b=JSON.parse(localStorage.getItem(BK));if(b){S=b;save();closeModal();render();toast('已恢复')}}catch(e){}}};
+
+/* ---------- search ---------- */
+const norm=s=>s.toLowerCase().replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-8320)).replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+const IDX=[];
+L.forEach(l=>l.steps.forEach((s,j)=>{let t=s.t+' '+(s.html?strip(s.html):'')+' '+(s.main||[]).map(m=>m.text).join(' ')+' '+s.qs.map(q=>q.q+' '+(q.opts||q.items||[]).join(' ')).join(' ')+' '+(s.refs||[]).map(r=>D.refs[r].t).join(' ');IDX.push({g:'课堂',name:`${l.id} 第 ${j} 步 · ${s.t}`,t,h:`lesson-${l.id}-${j}`})}));
+D.points.forEach(p=>IDX.push({g:'知识点',name:`#${p.no} ${p.title}`,t:p.title+' '+p.mastery,h:`pt-${p.id}`}));
+Object.entries(D.refs).forEach(([k,r])=>IDX.push({g:'文献库',name:r.t,t:r.t+' '+r.s,h:'refs'}));
+D.glossary.forEach(g=>IDX.push({g:'术语表',name:`${g.k} · ${g.zh}`,t:g.k+' '+g.zh+' '+g.en+' '+g.d,h:'gloss'}));
+let SQ='',hits=[],hi=-1,searching=false;
+function count(t,q){let n=0,i=0;t=norm(t);while((i=t.indexOf(q,i))>=0){n++;i+=q.length}return n}
+function doSearch(v){SQ=norm(v.trim());hits=[];hi=-1;if(!SQ){$('#sres').classList.remove('on');$('#qcnt').textContent='';searching=false;clearMarks();return}
+ IDX.forEach(e=>{const n=count(e.t,SQ);for(let k=0;k<n;k++)hits.push({e,k,n})});
+ $('#qcnt').textContent=`共 ${hits.length} 处`;const groups={};IDX.forEach(e=>{const n=count(e.t,SQ);if(n)(groups[e.g]=groups[e.g]||[]).push([e,n])});
+ $('#sres').innerHTML=Object.entries(groups).map(([g,a])=>`<h5>${g}</h5>`+a.slice(0,40).map(([e,n])=>{const t=e.t,i=norm(t).indexOf(SQ),ctx=esc(t.slice(Math.max(0,i-18),i))+'<mark>'+esc(t.substr(i,SQ.length))+'</mark>'+esc(t.slice(i+SQ.length,i+SQ.length+30));return `<a href="#" data-i="${hits.findIndex(h=>h.e===e)}">${esc(e.name)} <small>${n} 处</small><br><small>…${ctx}…</small></a>`}).join('')).join('')||'<p class="muted" style="padding:6px">没有找到。</p>';
+ $('#sres').classList.add('on');$$('#sres a').forEach(a=>a.onclick=ev=>{ev.preventDefault();jump(+a.dataset.i)})}
+function jump(i){if(!hits.length)return;hi=(i+hits.length)%hits.length;searching=true;$('#sres').classList.remove('on');const h=hits[hi];$('#qcnt').textContent=`${hi+1} / ${hits.length}`;
+ if(h.e.h==='gloss'){$('#bGloss').click();setTimeout(()=>{$('#gq').value=SQ;$('#gq').dispatchEvent(new Event('input'))},0);return}
+ if(location.hash==='#'+h.e.h)afterRender();else location.hash=h.e.h}
+function clearMarks(){$$('#view mark.s').forEach(m=>m.replaceWith(...m.childNodes))}
+function applyMarks(){clearMarks();if(!SQ||!searching)return;const root=$('#view');const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('svg,script,mark')?2:1});const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ const ms=[];ns.forEach(n=>{const t=n.nodeValue,nt=norm(t);let i=0,last=0,frag=null;while((i=nt.indexOf(SQ,i))>=0){frag=frag||document.createDocumentFragment();frag.append(t.slice(last,i));const m=document.createElement('mark');m.className='s';m.textContent=t.substr(i,SQ.length);frag.append(m);ms.push(m);last=i+SQ.length;i=last}if(frag){frag.append(t.slice(last));n.replaceWith(frag)}});
+ if(!ms.length)return;const h=hits[hi];let target=ms[Math.min(h?h.k:0,ms.length-1)];const d=target.closest('details');if(d)d.open=true;target.classList.add('cur');target.scrollIntoView({block:'center'})}
+function afterRender(){if(searching)setTimeout(applyMarks,0)}
+$('#q').oninput=e=>doSearch(e.target.value);
+$('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();jump(e.shiftKey?hi-1:hi+1)}else if(e.key==='Escape')exitSearch();else if(searching&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();jump(e.key==='ArrowRight'?hi+1:hi-1)}};
+$('#qnext').onclick=()=>jump(hi+1);$('#qprev').onclick=()=>jump(hi-1);$('#qx').onclick=exitSearch;
+function exitSearch(){$('#q').value='';doSearch('');searching=false;$('#q').blur()}
+document.addEventListener('click',e=>{if(!e.target.closest('#srch,#sres'))$('#sres').classList.remove('on')});
+
+/* ---------- keyboard ---------- */
+addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();$('#q').focus();$('#q').select();return}
+ if(e.key==='Escape'){if($('#modal').classList.contains('on')){closeModal();return}if(searching){exitSearch();return}}
+ if($('#modal').classList.contains('on'))return;
+ const tg=e.target;if(tg.closest&&tg.closest('input,textarea,select'))return;
+ if(searching&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();jump(e.key==='ArrowRight'?hi+1:hi-1);return}
+ if(route.v!=='lesson')return;
+ if(e.key==='ArrowRight'){e.preventDefault();step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}else if(e.key==='ArrowDown'){e.preventDefault();lessonJump(1)}else if(e.key==='ArrowUp'){e.preventDefault();lessonJump(-1)}});
+
+onHash();
+}
+</script>
+</body>
+</html>

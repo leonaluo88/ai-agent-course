@@ -1,0 +1,15 @@
+R = {
+ "bea": {"t":"Anthropic · Building effective agents（2024-12）","u":"https://www.anthropic.com/research/building-effective-agents","s":"区分工作流（预先写好的代码路径）与 agent（模型自己决定流程和工具）；给出增强型大模型和五种工作流模式，建议从最简单的方案开始。"},
+ "cc": {"t":"Claude Code 官方文档 · 概述（中文）","u":"https://code.claude.com/docs/zh-CN/overview","s":"Claude Code 能读代码库、编辑文件、运行命令并接入开发工具，可在终端、IDE、桌面应用和浏览器中使用；桌面应用可安排定期任务。"},
+ "cchow": {"t":"Claude Code 官方文档 · How Claude Code works","u":"https://code.claude.com/docs/en/how-claude-code-works","s":"Claude Code 虽然擅长写代码，但凡是命令行能做的事（写文档、搜文件、做调研等）都能帮忙。"},
+ "ccbp": {"t":"Claude Code 官方文档 · Best practices","u":"https://code.claude.com/docs/en/best-practices","s":"多数最佳实践都源于一个限制：上下文窗口很快会被填满，越满表现越差；建议先探索、再计划、后动手，并让 Claude 拿出证据而不是口头说完成。"},
+ "codexcust": {"t":"OpenAI Codex 官方文档 · 自定义（中文）","u":"https://developers.openai.com/zh-Hans/docs/customization/overview","s":"AGENTS.md 提供随仓库分发的长期项目指南，应保持精简；agent 犯错时让它把修正写进 AGENTS.md，形成反馈循环；技能定义可重复工作流，MCP 连接外部工具。"},
+ "codexskill": {"t":"OpenAI 官方文档 · Build skills","u":"https://learn.chatgpt.com/docs/build-skills","s":"Skill 是以 SKILL.md 为中心的文件夹（必须有 name 和 description），可附脚本、参考资料和模板；可显式点名或由模型按 description 自动选用；先只加载名称和描述，选中后才读全文。"},
+ "wb": {"t":"腾讯云 · WorkBuddy 产品页","u":"https://cloud.tencent.com/act/pro/workbuddy","s":"WorkBuddy 打通腾讯生态，连接办公 IM、文档、邮箱、会议、知识库；区分 Skill（能力）、专家（能力 + 经验）、专家团（多位专家 + 协作流程）。"},
+ "wbintl": {"t":"Tencent Cloud · WorkBuddy（英文产品页）","u":"https://intl.cloud.tencent.com/products/workbuddy","s":"WorkBuddy 是全场景 AI 办公工作台：用户用自然语言派任务，它自主拆解、规划步骤、调用工具，并可直接读写本地文件，交付可验收的结果。"},
+ "wbrunoob": {"t":"菜鸟教程 · WorkBuddy 入门教程","u":"https://www.runoob.com/ai-agent/workbuddy-usage.html","s":"三种模式：Ask 只问答不读写文件；Plan 先给分步方案、确认后才动手；Craft 直接执行并读写文件。默认是 Craft；文件夹授权应遵循最小授权。"},
+ "wbtc": {"t":"腾讯云开发者社区 · WorkBuddy 上手配置","u":"https://cloud.tencent.com/developer/article/2638618","s":"WorkBuddy 需要授权本地文件夹才能执行任务，建议只授权必要文件夹、避免处理敏感数据；支持切换多种大模型；可绑定企业微信、QQ、飞书、钉钉远程控制。"},
+ "wbpm": {"t":"人人都是产品经理 · WorkBuddy 完全攻略（腾讯研究院）","u":"https://www.woshipm.com/ai/6502933.html","s":"把 WorkBuddy 当成普通对话式 AI 是最常见的误解：对话式 AI 返回文本，WorkBuddy 返回文件。"},
+ "mcp": {"t":"Model Context Protocol 官方文档 · What is MCP","u":"https://modelcontextprotocol.io/docs/getting-started/intro","s":"MCP 是一个开源标准，用来把 AI 应用连接到外部系统。"},
+ "owasp": {"t":"OWASP GenAI · LLM01 Prompt Injection","u":"https://genai.owasp.org/llmrisk/llm01-prompt-injection/","s":"提示注入分直接与间接两种（间接：模型读入的网页或文件里藏着指令）；防护包括限定角色、用代码校验输出、最小权限、高风险操作人工确认、给不可信内容加标记。"},
+}
